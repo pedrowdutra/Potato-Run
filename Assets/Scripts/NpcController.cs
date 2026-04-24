@@ -16,7 +16,9 @@ public class NpcController : MonoBehaviour
     private Renderer cachedRenderer;
     private Vector3 spawnPoint;
     private float lockedY;
+    private float pauseUntilTime;
     private bool hasBaton;
+    private bool movementEnabled = true;
 
     void Awake()
     {
@@ -28,7 +30,7 @@ public class NpcController : MonoBehaviour
 
     void Update()
     {
-        if (playerTarget == null)
+        if (!movementEnabled || playerTarget == null || Time.time < pauseUntilTime)
         {
             return;
         }
@@ -47,13 +49,42 @@ public class NpcController : MonoBehaviour
 
         float speed = hasBaton ? chaseSpeed : fleeSpeed;
         Vector3 desiredPosition = flatCurrentPosition + movementDirection.normalized * speed * Time.deltaTime;
-        Vector3 offsetFromSpawn = desiredPosition - spawnPoint;
-        offsetFromSpawn.y = 0f;
-
-        if (offsetFromSpawn.sqrMagnitude > arenaRadius * arenaRadius)
+        if (!hasBaton && arenaRadius > 0f)
         {
-            desiredPosition = spawnPoint + offsetFromSpawn.normalized * arenaRadius;
-            desiredPosition.y = lockedY;
+            Vector3 offsetFromSpawn = desiredPosition - spawnPoint;
+            offsetFromSpawn.y = 0f;
+
+            if (offsetFromSpawn.sqrMagnitude > arenaRadius * arenaRadius)
+            {
+                Vector3 currentOffsetFromSpawn = flatCurrentPosition - spawnPoint;
+                currentOffsetFromSpawn.y = 0f;
+
+                if (currentOffsetFromSpawn.sqrMagnitude > 0.01f)
+                {
+                    Vector3 radialDirection = currentOffsetFromSpawn.normalized;
+                    Vector3 tangentDirection = new Vector3(-radialDirection.z, 0f, radialDirection.x);
+
+                    if (Vector3.Dot(tangentDirection, movementDirection) < 0f)
+                    {
+                        tangentDirection = -tangentDirection;
+                    }
+
+                    desiredPosition = flatCurrentPosition + tangentDirection * speed * Time.deltaTime;
+                    Vector3 clampedOffset = desiredPosition - spawnPoint;
+                    clampedOffset.y = 0f;
+
+                    if (clampedOffset.sqrMagnitude > arenaRadius * arenaRadius)
+                    {
+                        desiredPosition = spawnPoint + clampedOffset.normalized * arenaRadius;
+                    }
+                }
+                else
+                {
+                    desiredPosition = spawnPoint + offsetFromSpawn.normalized * arenaRadius;
+                }
+
+                desiredPosition.y = lockedY;
+            }
         }
 
         transform.position = desiredPosition;
@@ -75,6 +106,29 @@ public class NpcController : MonoBehaviour
     {
         hasBaton = value;
         UpdateVisualState();
+    }
+
+    public bool HasBaton()
+    {
+        return hasBaton;
+    }
+
+    public void SetMovementEnabled(bool value)
+    {
+        movementEnabled = value;
+    }
+
+    public void PauseMovement(float duration)
+    {
+        pauseUntilTime = Mathf.Max(pauseUntilTime, Time.time + duration);
+    }
+
+    public void ResetTo(Vector3 position)
+    {
+        transform.position = position;
+        spawnPoint = position;
+        lockedY = position.y;
+        pauseUntilTime = 0f;
     }
 
     private void UpdateVisualState()
