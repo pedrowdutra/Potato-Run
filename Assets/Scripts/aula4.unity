@@ -205,13 +205,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.52, y: 0.3, z: -1.19}
+  m_LocalRotation: {x: -0, y: 0.17746514, z: -0, w: 0.98412716}
+  m_LocalPosition: {x: -0.756, y: 0.644, z: -0.796}
   m_LocalScale: {x: 0.90076625, y: 0.90064913, z: 0.90076625}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 615405369}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 20.444, z: 0}
 --- !u!114 &330585547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -444,6 +444,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 330585546}
+  - {fileID: 2033792893}
   m_Father: {fileID: 678991017}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &670616559
@@ -596,6 +597,8 @@ MonoBehaviour:
   cameraContainer: {fileID: 615405369}
   bulletPrefab: {fileID: 3936792414449840211, guid: 1740766ca9f7dec499f4b7ac59bf5173, type: 3}
   muzzle: {fileID: 369216652}
+  withBatonColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  withoutBatonColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!136 &678991014
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -692,7 +695,6 @@ Transform:
   - {fileID: 1019810947}
   - {fileID: 2080751879}
   - {fileID: 988757570}
-  - {fileID: 2033792893}
   - {fileID: 615405369}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 331.344, z: 0}
@@ -1252,12 +1254,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2033792892}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0.10266097, z: -0, w: -0.99471647}
-  m_LocalPosition: {x: 0.03, y: -0.13999999, z: 0.24}
-  m_LocalScale: {x: 0.8278853, y: 0.42667195, z: 0.5785004}
+  m_LocalRotation: {x: -0, y: -0.10266097, z: -0, w: -0.9947164}
+  m_LocalPosition: {x: -0.15, y: -0.95, z: 1.9}
+  m_LocalScale: {x: 0.8278853, y: 0.42667195, z: 0.5785005}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 678991017}
+  m_Father: {fileID: 615405369}
   m_LocalEulerAnglesHint: {x: 0, y: 11.785, z: 0}
 --- !u!136 &2033792894
 CapsuleCollider:

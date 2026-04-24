@@ -1,7 +1,4 @@
-//using System.Numerics;
-using Mono.Cecil;
 using UnityEngine;
-//using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
 {
@@ -10,47 +7,74 @@ public class PlayerController : MonoBehaviour
 
     [Header("Mouse")]
     public float mouseSensitivity = 2f;
-    public float verticalClamp = 60f; // visão do player
+    public float verticalClamp = 60f;
 
-    [Header("Referências")]
+    [Header("Referencias")]
     public Transform cameraContainer;
 
     [Header("Tiro")]
     public GameObject bulletPrefab;
     public Transform muzzle;
 
-    private float verticalRotation = 0f;
+    [Header("Bastao")]
+    [SerializeField] private Color withBatonColor = new Color(1f, 0.85f, 0.2f);
+    [SerializeField] private Color withoutBatonColor = Color.white;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    private float verticalRotation;
+    private Renderer[] cachedRenderers;
+    private bool hasBaton;
+
     void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked; 
+        Cursor.lockState = CursorLockMode.Locked;
+        cachedRenderers = GetComponentsInChildren<Renderer>();
+        UpdateVisualState();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        // --- Rotação horizontal do player (eixo y) ---
-        float mouseX = Input.GetAxis("Mouse X"); // movimento do mouse
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
         transform.Rotate(0f, mouseX, 0f);
 
-        // --- Rotação vertical da Camera (eixo X local) ---
-        float mousey = Input.GetAxis("Mouse Y");
-        verticalRotation -= mousey;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
+        verticalRotation -= mouseY;
         verticalRotation = Mathf.Clamp(verticalRotation, -verticalClamp, verticalClamp);
         cameraContainer.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
 
-
-        // --- Moviemnto WASD / Setas --- 
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
         Vector3 direction = transform.right * h + transform.forward * v;
         transform.position += direction * moveSpeed * Time.deltaTime;
 
-        // --- Tiro ---
-        if (Input.GetButtonDown("Fire1"))
+        if (bulletPrefab != null && muzzle != null && Input.GetButtonDown("Fire1"))
         {
             Instantiate(bulletPrefab, muzzle.position, muzzle.rotation);
+        }
+    }
+
+    public void SetHasBaton(bool value)
+    {
+        hasBaton = value;
+        UpdateVisualState();
+    }
+
+    public bool HasBaton()
+    {
+        return hasBaton;
+    }
+
+    private void UpdateVisualState()
+    {
+        if (cachedRenderers == null)
+        {
+            return;
+        }
+
+        Color targetColor = hasBaton ? withBatonColor : withoutBatonColor;
+
+        foreach (Renderer currentRenderer in cachedRenderers)
+        {
+            currentRenderer.material.color = targetColor;
         }
     }
 }
